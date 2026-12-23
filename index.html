@@ -144,6 +144,7 @@ footer{padding-block:28px;color:var(--muted);font-size:.9rem;border-top:1px soli
   <form id="bf" novalidate>
    <div><label for="bn">الاسم الكامل</label><input id="bn" name="name" autocomplete="name" required></div>
    <div><label for="bp">رقم الهاتف / واتساب</label><input id="bp" name="phone" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="0xxxxxxxxx" required></div>
+   <div><label for="be">البريد الإلكتروني</label><input id="be" name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@example.com" required></div>
    <div class="full"><label for="bs">الباقة المطلوبة</label><select id="bs" name="service" required>
     <option value="">اختاري الباقة</option>
     <optgroup label="أصحاب المشاريع"><option>أصحاب المشاريع — الباقة العادية (5,000 دج)</option><option>أصحاب المشاريع — باقة VIP (18,000 دج)</option><option>أصحاب المشاريع — الباقة الشهرية (40,000 دج)</option><option>أصحاب المشاريع — فيديوهات طويلة (65,000 دج)</option></optgroup>
@@ -226,11 +227,14 @@ footer{padding-block:28px;color:var(--muted);font-size:.9rem;border-top:1px soli
   var n=f.name.value.trim(),p=f.phone.value.replace(/[^0-9+]/g,''),s=f.service.value;
   if(n.length<3){m.className='err';m.textContent='اكتبي اسمك الكامل.';f.name.focus();return}
   if(p.replace(/\D/g,'').length<9){m.className='err';m.textContent='اكتبي رقم هاتف صحيحاً.';f.phone.focus();return}
+  var em=f.email.value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.className='err';m.textContent='اكتبي بريدك الإلكتروني.';f.email.focus();return}
   if(!s){m.className='err';m.textContent='اختاري الباقة.';f.service.focus();return}
   b.disabled=true;m.textContent='جاري الإرسال…';
   var d=f.details.value.trim(),w=f.when.value.trim();
-  var q=new URLSearchParams({name:n,phone:p,email:'',activity:f.activity.value,service:s,details:(w?'الموعد المفضل: '+w+(d?' | ':''):'')+d,website:f.website.value});
-  fetch('https://n8n.dounia1acdemy.com/webhook/elite-studio-booking',{method:'POST',body:q}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(!j.ok)throw 0;f.reset();f.hidden=true;m.textContent='';document.getElementById('bdone').hidden=false})
+  var o={name:n,phone:p,email:em,activity:f.activity.value,service:s,details:(w?'الموعد المفضل: '+w+(d?' | ':''):'')+d,website:f.website.value};var q=new URLSearchParams(o);
+  var gs=fetch('https://script.google.com/macros/s/AKfycbyFqqyx5N7_rTGbusvjjmBkDbQgzQ5N0bD5iSKev4dsscGFX-BBf2l-kdDVC4UXVC8p/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({source:'elite-site',page:location.hostname},o))}).then(function(){return true},function(){return false});
+  var nn=fetch('https://n8n.dounia1acdemy.com/webhook/elite-studio-booking',{method:'POST',body:q}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){return !!j.ok},function(){return false});
+  Promise.all([gs,nn]).then(function(a){if(!a[0]&&!a[1])throw 0;f.reset();f.hidden=true;m.textContent='';document.getElementById('bdone').hidden=false})
   .catch(function(){m.className='err';m.textContent='لم يُرسل الطلب. جرّبي مرة أخرى أو راسلينا على واتساب.'}).then(function(){b.disabled=false})});
  })();
  var b=document.getElementById('cp');
